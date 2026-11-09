@@ -10,9 +10,10 @@ const MAX_REDIRECTS = 10;
  * 递归下载文件，自动跟随重定向
  * @param {URL} url - 当前请求的 URL 对象
  * @param {string|null} filename - 用户指定的文件名（可选）
+ * @param {string} saveDir - 保存目录，默认为当前工作目录
  * @param {number} redirectCount - 当前重定向计数
  */
-function download(url, filename, redirectCount = 0) {
+function download(url, filename, saveDir = process.cwd(), redirectCount = 0) {
   if (redirectCount > MAX_REDIRECTS) {
     console.error('重定向次数超过限制');
     process.exit(1);
@@ -21,6 +22,7 @@ function download(url, filename, redirectCount = 0) {
   const options = {
     headers: {
       'User-Agent': 'Loon/962 CFNetwork/3860.600.12 Darwin/25.5.0',
+      // 'User-Agent': 'Shadowrocket/2529 (iPhone; iOS 18.2; Scale/3.00) CFNetwork/1568.300.1 Darwin/24.2.0',
     },
   };
 
@@ -47,7 +49,7 @@ function download(url, filename, redirectCount = 0) {
       // 丢弃当前响应数据，避免内存占用
       res.resume();
       // 递归跟随重定向
-      download(redirectUrl, filename, redirectCount + 1);
+      download(redirectUrl, filename, saveDir, redirectCount + 1);
       return;
     }
 
@@ -96,7 +98,14 @@ function download(url, filename, redirectCount = 0) {
     // 确保只取文件名（去除路径），并防止目录穿越
     finalFilename = path.basename(finalFilename);
 
-    const filePath = path.join(process.cwd(), finalFilename);
+    const directory = path.resolve(saveDir);
+    try {
+      fs.mkdirSync(directory, { recursive: true });
+    } catch (err) {
+      console.error('创建保存目录失败:', err);
+      process.exit(1);
+    }
+    const filePath = path.join(directory, finalFilename);
     const writeStream = fs.createWriteStream(filePath);
 
     // 将响应流写入文件
@@ -124,9 +133,10 @@ function download(url, filename, redirectCount = 0) {
 // ---------- 命令行入口 ----------
 const urlStr = process.argv[2];
 let filename = process.argv[3]; // 可选，用户指定文件名
+const saveDir = process.argv[4] || process.cwd(); // 可选，指定保存目录
 
 if (!urlStr) {
-  console.error('用法: node index.js <URL> [文件名]');
+  console.error('用法: node index.js <URL> [文件名] [保存目录]');
   process.exit(1);
 }
 
@@ -143,4 +153,4 @@ if (filename) {
   filename = path.basename(filename);
 }
 
-download(url, filename);
+download(url, filename, saveDir);
