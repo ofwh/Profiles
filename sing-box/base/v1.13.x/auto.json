@@ -360,6 +360,10 @@
         "outbound": "AI服务"
       },
       {
+        "rule_set": "personal-apple-proxy",
+        "outbound": "美国优选"
+      },
+      {
         "rule_set": "geosite-apple",
         "outbound": "Apple服务"
       },
@@ -435,6 +439,12 @@
         "type": "remote",
         "tag": "personal-specify-proxy",
         "url": "https://raw.githubusercontent.com/ofwh/Profiles/refs/heads/main/sing-box/Rules/SpecifyProxy.json",
+        "download_detour": "手动选择"
+      },
+      {
+        "type": "remote",
+        "tag": "personal-apple-proxy",
+        "url": "https://raw.githubusercontent.com/ofwh/Profiles/refs/heads/main/sing-box/Rules/AppleSpecify.json",
         "download_detour": "手动选择"
       },
       {

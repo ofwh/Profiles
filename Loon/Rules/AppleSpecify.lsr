@@ -1,0 +1,4 @@
+# 苹果部分域名走海外，否则会跳首页
+
+DOMAIN,apps.apple.com
+DOMAIN,music.apple.com
