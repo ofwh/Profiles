@@ -1,0 +1,3 @@
+# Tailscale 自建中继，主配置固定绑定 DIRECT，置于其他规则集之前
+DOMAIN,derper.gz.podkit.cn
+IP-CIDR,119.91.228.234/32,no-resolve
