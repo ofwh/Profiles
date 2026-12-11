@@ -6,18 +6,26 @@ redir-port: 7893
 allow-lan: true
 log-level: info
 external-controller: :9090
+external-ui: ui
+external-ui-url: https://github.com/MetaCubeX/yacd/archive/gh-pages.zip
+tun:
+  enable: true
+  stack: system
+  auto-route: true
+  auto-redirect: false
+  dns-mode: disabled
+  auto-detect-interface: true
+  disable-icmp-forwarding: true
 dns:
   enable: true
   ipv6: false
   listen: :53
-  prefer-h3: true
+  prefer-h3: false
   enhanced-mode: redir-host
   default-nameserver:
     - 119.29.29.29
     - 223.5.5.5
     - 114.114.114.114
-    - https://1.1.1.1/dns-query
-    - https://8.8.8.8/dns-query
     - system
   nameserver-policy:
     'geosite:cn,private,apple':
@@ -25,10 +33,10 @@ dns:
       - 223.5.5.5
       - 114.114.114.114
     'geosite:geolocation-!cn':
-      - https://1.1.1.1/dns-query
-      - https://8.8.8.8/dns-query
+      - tls://8.8.8.8
+      - tls://1.1.1.1
     'geosite:category-ads-all': rcode://success
-    '+.fenqile.cn,+.fenqile.com': [10.1.52.202, 10.1.52.203]
+    '+.fenqile.cn,+.fenqile.com,*.lexincloud.com': [10.1.52.202, 10.1.52.203]
   nameserver:
     - 119.29.29.29
     - 223.5.5.5
@@ -37,12 +45,23 @@ sniffer:
   enable: true
   sniff:
     HTTP:
-      ports: [80, 8080-8880]
+      ports:
+        - 80
+        - 8080-8880
       override-destination: true
     TLS:
-      ports: [443, 8443]
+      ports:
+        - 443
+        - 8443
     QUIC:
-      ports: [443, 8443]
+      ports:
+        - 443
+        - 8443
   skip-domain:
-    - 'Mijia Cloud'
-    - '+.push.apple.com'
+    - Mijia Cloud
+    - +.push.apple.com
+proxies: []
+proxy-providers: {}
+proxy-groups: []
+rule-providers: {}
+rules: []
